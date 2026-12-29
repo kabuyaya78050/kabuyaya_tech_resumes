@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Créer l’administrateur | K-Tech{% endblock %}
+
+{% block content %}
+<div class="admin-page admin-password-page">
+    <header class="admin-header">
+        <div>
+            <span class="admin-eyebrow">CONFIGURATION UNIQUE</span>
+            <h1>Créer le compte administrateur</h1>
+            <p>
+                Cette page n’est disponible que tant qu’aucun superadministrateur
+                n’existe.
+            </p>
+        </div>
+    </header>
+
+    <div class="admin-password-card">
+        {% if errors %}
+            <div class="field-error resume-form-errors" role="alert">
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="setup-token">Jeton de configuration</label>
+                <input id="setup-token" type="password" name="setup_token" required>
+            </div>
+            <div class="form-group">
+                <label for="admin-username">Nom d’utilisateur administrateur</label>
+                <input id="admin-username" type="text" name="username" value="{{ username|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="admin-email">Adresse e-mail</label>
+                <input id="admin-email" type="email" name="email" value="{{ email|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="admin-password">Mot de passe</label>
+                <input id="admin-password" type="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="admin-password-confirm">Confirmer le mot de passe</label>
+                <input id="admin-password-confirm" type="password" name="password_confirm" required>
+            </div>
+            <button type="submit" class="btn-primary">
+                Créer le compte administrateur
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

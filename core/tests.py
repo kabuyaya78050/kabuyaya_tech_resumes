@@ -1,9 +1,42 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
+from unittest.mock import patch
 
 
 class PortalViewTests(TestCase):
+    def test_one_time_admin_setup_requires_token_and_creates_superuser(self):
+        with patch.dict("os.environ", {"ADMIN_SETUP_TOKEN": ""}):
+            response = self.client.get(reverse("setup_admin"))
+            self.assertEqual(response.status_code, 404)
+
+        with patch.dict(
+            "os.environ",
+            {"ADMIN_SETUP_TOKEN": "setup-test-token"},
+        ):
+            response = self.client.get(reverse("setup_admin"))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Créer le compte administrateur")
+
+            response = self.client.post(
+                reverse("setup_admin"),
+                {
+                    "setup_token": "setup-test-token",
+                    "username": "web-admin",
+                    "email": "web-admin@example.com",
+                    "password": "MotDePasseWeb123!",
+                    "password_confirm": "MotDePasseWeb123!",
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+            user = User.objects.get(username="web-admin")
+            self.assertTrue(user.is_staff)
+            self.assertTrue(user.is_superuser)
+            self.assertTrue(user.check_password("MotDePasseWeb123!"))
+
+            response = self.client.get(reverse("setup_admin"))
+            self.assertEqual(response.status_code, 404)
+
     def test_home_page_renders_for_anonymous_user(self):
         response = self.client.get(reverse("home"))
 

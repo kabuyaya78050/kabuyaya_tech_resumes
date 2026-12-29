@@ -1,12 +1,19 @@
 
+import os
+
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.crypto import constant_time_compare
 
 from cover_letters.models import CoverLetter, CoverLetterTemplate
 from payments.models import Payment, PremiumOffer, Subscription
@@ -16,6 +23,61 @@ from resumes.models import ResumeTemplate
 
 def home(request):
     return render(request, "core/home.html")
+
+
+def setup_admin(request):
+    if User.objects.filter(is_superuser=True).exists():
+        raise Http404
+
+    setup_token = os.environ.get("ADMIN_SETUP_TOKEN", "").strip()
+    if not setup_token:
+        raise Http404
+
+    if request.method == "POST":
+        submitted_token = request.POST.get("setup_token", "")
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        password = request.POST.get("password", "")
+        password_confirm = request.POST.get("password_confirm", "")
+
+        errors = []
+        if not constant_time_compare(submitted_token, setup_token):
+            errors.append("Jeton de configuration incorrect.")
+        if not username:
+            errors.append("Le nom d'utilisateur est obligatoire.")
+        elif User.objects.filter(username=username).exists():
+            errors.append("Ce nom d'utilisateur existe déjà.")
+        if not email:
+            errors.append("L'adresse e-mail est obligatoire.")
+        if password != password_confirm:
+            errors.append("Les mots de passe ne correspondent pas.")
+        try:
+            validate_password(password)
+        except ValidationError as exc:
+            errors.extend(exc.messages)
+
+        if not errors:
+            user = User.objects.create_superuser(
+                username=username,
+                email=email,
+                password=password,
+            )
+            login(request, user)
+            messages.success(
+                request,
+                "Votre compte administrateur a été créé.",
+            )
+            return redirect("admin_dashboard")
+
+        context = {
+            "errors": errors,
+            "username": username,
+            "email": email,
+        }
+    else:
+        context = {}
+
+    return render(request, "admin/setup.html", context)
 
 
 @login_required

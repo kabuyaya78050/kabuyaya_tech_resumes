@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate && python manage.py ensure_admin && gunicorn config.wsgi:application
+    startCommand: python manage.py migrate && gunicorn config.wsgi:application
     envVars:
       - key: DJANGO_DEBUG
         value: "False"
@@ -26,11 +26,7 @@ services:
         value: "test"
       - key: LABPAY_BASE_URL
         value: "https://api.labyrinthe-rdc.com/api"
-      - key: ADMIN_USERNAME
-        sync: false
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
+      - key: ADMIN_SETUP_TOKEN
         sync: false
       - key: SECURE_HSTS_SECONDS
         value: "31536000"
