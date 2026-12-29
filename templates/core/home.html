@@ -1,0 +1,168 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+K-Tech | Créez votre CV professionnel
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="eyebrow">
+            K-TECH CV BUILDER
+        </span>
+
+        <h1>
+            Votre parcours mérite
+            un CV à la hauteur
+            de vos ambitions.
+        </h1>
+
+        <p>
+            Créez facilement un CV professionnel,
+            mettez en valeur vos compétences et
+            préparez votre prochaine opportunité.
+        </p>
+
+        <div class="hero-actions">
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'resume_create' %}"
+                   class="btn-primary">
+                    Créer mon CV
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'register' %}"
+                   class="btn-primary">
+                    Commencer gratuitement
+                </a>
+
+                <a href="{% url 'login' %}"
+                   class="btn-secondary">
+                    Se connecter
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+        <div class="document-preview">
+            <div class="preview-line"></div>
+            <div class="preview-title"></div>
+            <div class="preview-line"></div>
+            <div class="preview-section"></div>
+            <div class="preview-line"></div>
+            <div class="preview-line"></div>
+            <div class="preview-section"></div>
+            <div class="preview-line"></div>
+        </div>
+    </div>
+
+</section>
+
+<section class="features">
+
+    <h2>Tout pour valoriser votre profil</h2>
+
+    <div class="feature-grid">
+
+        <article class="feature-card">
+            <h3>Création simple</h3>
+            <p>
+                Renseignez vos informations
+                grâce à un formulaire guidé.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>Design professionnel</h3>
+            <p>
+                Choisissez un modèle adapté
+                à votre parcours.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>Téléchargement PDF</h3>
+            <p>
+                Obtenez un document prêt
+                à être envoyé.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>Lettres de motivation</h3>
+            <p>
+                Préparez vos candidatures
+                avec des lettres personnalisées.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+<section class="document-guide">
+
+    <div class="document-guide-heading">
+        <span class="eyebrow">MIEUX PRÉPARER SA CANDIDATURE</span>
+        <h2>Le CV et la lettre de motivation</h2>
+        <p>
+            Deux documents complémentaires pour présenter votre profil
+            et convaincre un recruteur.
+        </p>
+    </div>
+
+    <div class="document-guide-grid">
+        <article class="document-guide-card">
+            <h3>Le CV</h3>
+            <p>
+                Le CV résume votre parcours : expériences, formations
+                et compétences. Il permet au recruteur de repérer
+                rapidement ce que vous pouvez apporter.
+            </p>
+        </article>
+
+        <article class="document-guide-card">
+            <h3>La lettre de motivation</h3>
+            <p>
+                La lettre explique pourquoi le poste et l’entreprise vous
+                intéressent. Elle complète votre CV en reliant votre
+                expérience aux besoins de l’employeur.
+            </p>
+        </article>
+    </div>
+
+</section>
+
+<section class="cta-section consultation-section">
+
+    <div class="consultation-badge">AVANT DE COMMENCER</div>
+
+    <h2>Discutons d’abord de votre CV</h2>
+
+    <p>
+        Les entreprises ont chacune leurs façons de faire le CV.
+        Contactez-moi sur WhatsApp pour discuter ensemble de vos besoins
+        avant toute création.
+    </p>
+
+    <a href="https://wa.me/243803088540?text=Bonjour%20K-Tech%2C%20je%20souhaite%20discuter%20de%20mon%20CV."
+       class="btn-primary"
+       target="_blank"
+       rel="noopener">
+        Discuter sur WhatsApp
+    </a>
+
+</section>
+
+{% endblock %}

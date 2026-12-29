@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>
+                Bonjour {{ user.first_name }} !
+            </h1>
+
+            <p>
+                Bienvenue dans votre espace professionnel.
+            </p>
+        </div>
+
+        <a href="{% url 'resume_create' %}"
+           class="btn-primary">
+            + Nouveau CV
+        </a>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>{{ resume_count }}</h3>
+            <p>CV créés</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ letter_count }}</h3>
+            <p>Lettres de motivation</p>
+        </div>
+
+    </div>
+
+    <section class="dashboard-section">
+
+        <h2>Mes derniers CV</h2>
+
+        {% for resume in resumes|slice:":5" %}
+
+            <div class="document-row">
+
+                <div>
+                    <strong>{{ resume.title }}</strong>
+
+                    <p>
+                        {{ resume.updated_at|date:"d/m/Y" }}
+                    </p>
+                </div>
+
+                <a href="{% url 'resume_edit' resume.pk %}">
+                    Modifier
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                Vous n'avez pas encore créé de CV.
+            </p>
+
+        {% endfor %}
+
+        <a href="{% url 'resume_list' %}">
+            Voir tous mes CV
+        </a>
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <h2>Mes lettres de motivation</h2>
+
+        <a href="{% url 'letter_create' %}"
+           class="btn-secondary">
+            Créer une lettre
+        </a>
+
+        <a href="{% url 'letter_list' %}">
+            Voir mes lettres
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}

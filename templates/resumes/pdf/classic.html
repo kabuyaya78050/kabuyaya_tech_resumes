@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        {% include "resumes/pdf/_base_styles.html" %}
+        @page { margin: 17mm 18mm; }
+        .resume-header {
+            margin-bottom: 22px;
+            padding: 20px 22px;
+            border-left: 6px solid #D6A84B;
+            background: #172B4D;
+            color: #fff;
+        }
+        .photo { border: 2px solid #D6A84B; }
+        .identity h1 { color: #fff; }
+        .profession { color: #F2D48E; }
+        .contact { color: #E8EDF5; }
+        .personal-details { color: #E8EDF5; }
+        .resume-layout,
+        .resume-primary,
+        .resume-sidebar { display: block; }
+        .resume-section h2 {
+            padding-bottom: 5px;
+            border-bottom: 1px solid #D6A84B;
+            color: #172B4D;
+        }
+        .item-heading strong { color: #172B4D; }
+        .resume-item { padding-left: 10px; border-left: 2px solid #E7ECF2; }
+        .skills-section .tag-list li { display: inline-block; margin-right: 8px; }
+        .skills-section .tag-list li span { display: inline; }
+    </style>
+</head>
+<body class="classic">
+    {% include "resumes/pdf/_sections.html" %}
+</body>
+</html>

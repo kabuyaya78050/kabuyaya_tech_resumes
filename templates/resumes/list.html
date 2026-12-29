@@ -1,0 +1,90 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="resume-page">
+
+    <div class="resume-list-header">
+        <div>
+            <h2>Mes CV</h2>
+            <p class="text-muted">
+                Gérez vos documents professionnels.
+            </p>
+        </div>
+
+        <a href="{% url 'resume_create' %}"
+           class="btn-primary">
+            + Créer un CV
+        </a>
+    </div>
+
+    <div class="resume-list-grid">
+
+        {% for resume in resumes %}
+
+            <article class="resume-list-card">
+
+                    <h5>{{ resume.title }}</h5>
+
+                    <p>
+                        {{ resume.full_name }}
+                    </p>
+
+                    <span class="resume-status">
+                        {{ resume.get_status_display }}
+                    </span>
+
+                    <small>
+                        Modifié le {{ resume.updated_at|date:"d/m/Y" }}
+                    </small>
+
+                    <div class="resume-list-actions">
+
+                        <a href="{% url 'resume_edit' resume.pk %}"
+                           class="btn-primary">
+                            Modifier
+                        </a>
+
+                        {% if resume.template and resume.template.is_active %}
+                            {% if premium_active %}
+                                <a href="{% url 'resume_preview' resume.pk %}" target="_blank" rel="noopener">
+                                    Prévisualiser
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'resume_download' resume.pk %}">
+                                Télécharger le PDF
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'resume_duplicate' resume.pk %}"
+                           class="button-secondary">
+                            Dupliquer
+                        </a>
+
+                        <a href="{% url 'resume_delete' resume.pk %}"
+                           class="button-danger">
+                            Supprimer
+                        </a>
+                    </div>
+                </article>
+
+        {% empty %}
+
+            <div class="resume-list-empty">
+                <h4>Vous n'avez pas encore créé de CV.</h4>
+                <p>Commencez à construire votre profil professionnel.</p>
+
+                <a href="{% url 'resume_create' %}"
+                   class="btn-primary">
+                    Créer mon premier CV
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

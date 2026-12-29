@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        {% include "resumes/pdf/_base_styles.html" %}
+        @page { margin: 18mm 19mm; }
+        body { color: #29313B; font-family: "DejaVu Sans", Arial, sans-serif; }
+        .resume-header {
+            margin-bottom: 20px;
+            padding: 4px 0 17px;
+            border-bottom: 3px solid #172B4D;
+        }
+        .identity h1 { color: #172B4D; font-size: 27pt; }
+        .profession { color: #B17C1D; font-weight: bold; }
+        .contact { color: #536174; }
+        .personal-details { color: #536174; }
+        .resume-layout {
+            display: flex;
+            align-items: flex-start;
+            gap: 19px;
+        }
+        .resume-primary { width: 64%; }
+        .resume-sidebar {
+            width: 36%;
+            padding: 12px;
+            border-top: 3px solid #D6A84B;
+            background: #F7F8FA;
+        }
+        .resume-section h2 {
+            color: #172B4D;
+            font-size: 11pt;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            border-bottom: 1px solid #D6A84B;
+            padding-bottom: 5px;
+        }
+        .item-heading strong { color: #172B4D; }
+        .resume-primary .resume-item { padding-bottom: 5px; border-bottom: 1px solid #E8ECF1; }
+        .resume-sidebar .resume-section { break-inside: avoid; }
+        .skills-section .tag-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid #E1E5EB;
+        }
+    </style>
+</head>
+<body class="professional">
+    {% include "resumes/pdf/_sections.html" %}
+</body>
+</html>

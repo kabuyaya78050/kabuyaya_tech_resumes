@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Suivi du paiement | KABUYAYA TECH{% endblock %}
+
+{% block content %}
+<main class="payment-page payment-narrow">
+    <section class="payment-card">
+        <p class="payment-eyebrow">SUIVI DE TRANSACTION</p>
+        <h1>
+            {% if payment.status == "successful" %}Paiement confirmé
+            {% elif payment.status == "failed" %}Paiement échoué
+            {% elif payment.status == "cancelled" %}Paiement annulé
+            {% elif payment.status == "refunded" %}Paiement remboursé
+            {% else %}Paiement en attente{% endif %}
+        </h1>
+        <div class="payment-summary">
+            <p><span>Offre</span><strong>{{ payment.offer.name }}</strong></p>
+            <p><span>Montant</span><strong>{{ payment.amount|floatformat:2 }} {{ payment.currency }}</strong></p>
+            <p><span>Opérateur</span><strong>{{ payment.provider_name }}</strong></p>
+            <p><span>Numéro</span><strong>•••• {{ payment.phone_last4 }}</strong></p>
+            {% if payment.total_amount %}
+                <p><span>Frais opérateur</span><strong>{{ payment.fee|floatformat:2 }} {{ payment.currency }}</strong></p>
+                <p><span>Total débité</span><strong>{{ payment.total_amount|floatformat:2 }} {{ payment.currency }}</strong></p>
+            {% endif %}
+            <p><span>Référence</span><strong>{{ payment.reference }}</strong></p>
+            <p><span>État</span><strong>{{ payment.get_status_display }}</strong></p>
+        </div>
+
+        {% if payment.status == "pending" %}
+            <p class="payment-alert" role="status">
+                Validez la demande sur votre téléphone. Cette page ou une redirection ne confirme pas le paiement.
+            </p>
+            <form method="post" action="{% url 'payment_sync' payment.pk %}">
+                {% csrf_token %}
+                <button class="payment-button" type="submit">Vérifier auprès de LabPay</button>
+            </form>
+        {% elif payment.status == "successful" %}
+            <p class="payment-success" role="status">
+                Votre abonnement Premium est actif jusqu'au {{ payment.subscription.ends_at|date:"d/m/Y H:i" }}.
+            </p>
+            <a class="payment-button" href="{% url 'dashboard' %}">Accéder à mes documents</a>
+        {% elif payment.status == "failed" %}
+            <p class="payment-alert" role="alert">
+                Aucun accès Premium n'a été activé.
+                {% if payment.failure_message %}{{ payment.failure_message }}{% endif %}
+            </p>
+            <a class="payment-button" href="{% url 'payment_initiate' payment.offer.pk %}">Réessayer</a>
+        {% elif payment.status == "cancelled" %}
+            <p class="payment-alert" role="alert">Aucun accès Premium n'a été activé.</p>
+        {% elif payment.status == "refunded" %}
+            <p class="payment-notice">L'accès associé à cette transaction a été révoqué.</p>
+        {% endif %}
+
+        {% if payment.refunds.exists %}
+            <h2>Remboursements</h2>
+            <ul class="payment-refund-list">
+                {% for refund in payment.refunds.all %}
+                    <li>
+                        {{ refund.amount|floatformat:2 }} {{ payment.currency }} —
+                        {{ refund.get_status_display }} ({{ refund.reference }})
+                        {% if user.is_staff and refund.status == "pending" %}
+                            <form method="post" action="{% url 'refund_sync' refund.pk %}">
+                                {% csrf_token %}
+                                <button class="payment-button payment-button-secondary" type="submit">
+                                    Vérifier le remboursement
+                                </button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if user.is_staff and payment.status == "successful" %}
+            <details class="refund-panel">
+                <summary>Demander un remboursement</summary>
+                <form method="post" action="{% url 'payment_refund' payment.pk %}" class="payment-form">
+                    {% csrf_token %}
+                    <div class="payment-field">
+                        <label for="{{ refund_form.amount.id_for_label }}">{{ refund_form.amount.label }}</label>
+                        {{ refund_form.amount }}
+                    </div>
+                    <button class="payment-button payment-button-secondary" type="submit">Envoyer la demande</button>
+                </form>
+            </details>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

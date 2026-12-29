@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="resume-page resume-create-page">
+
+    <div class="resume-card resume-create-card">
+
+        <h1>Créer un nouveau CV</h1>
+
+        <p class="resume-intro">
+            Commencez par les informations essentielles.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button class="btn btn-primary" type="submit">
+                Continuer vers l'éditeur
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

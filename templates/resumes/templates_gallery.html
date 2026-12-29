@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="resume-page">
+
+    <div class="resume-editor-header">
+        <h1>Choisissez votre modèle de CV</h1>
+
+        <p>Sélectionnez le design qui correspond à votre profil.</p>
+    </div>
+
+    <div class="template-grid">
+
+        {% for template in templates %}
+
+            <article class="template-card">
+
+                    {% if template.preview_image %}
+                        <img
+                            src="{{ template.preview_image.url }}"
+                            alt="{{ template.name }}"
+                            class="template-preview-image"
+                        >
+                    {% elif template.slug == "classic" or template.slug == "modern" or template.slug == "student" or template.slug == "professional" %}
+                        <img
+                            src="{% static 'images/resume-previews/' %}{{ template.slug }}.png"
+                            alt="Aperçu du modèle {{ template.name }}"
+                            class="template-preview-image"
+                        >
+                    {% endif %}
+
+                    <h4>{{ template.name }}</h4>
+
+                    <p>{{ template.description }}</p>
+
+                    <form method="POST"
+                          action="{% url 'select_template' resume.pk template.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn-primary">
+                            Choisir ce modèle
+                        </button>
+
+                    </form>
+
+            </article>
+
+        {% empty %}
+
+            <p>
+                Aucun modèle disponible pour le moment.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

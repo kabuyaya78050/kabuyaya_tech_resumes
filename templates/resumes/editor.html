@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="resume-page resume-editor-page">
+
+    <div class="resume-editor-header">
+        <h1>{% if resume.pk %}Modifier mon CV{% else %}Créer mon CV professionnel{% endif %}</h1>
+        <p>
+            Complétez les informations de votre parcours.
+        </p>
+        {% if resume.pk %}
+            <div class="resume-editor-links">
+                <a href="{% url 'template_gallery' resume.pk %}">Choisir un modèle</a>
+                {% if resume.template and resume.template.is_active %}
+                    {% if premium_active %}
+                        <a href="{% url 'resume_preview' resume.pk %}" target="_blank" rel="noopener">Prévisualiser</a>
+                    {% endif %}
+                    <a href="{% url 'resume_download' resume.pk %}">Télécharger le PDF</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="resume-editor-form">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="field-error resume-form-errors" role="alert">
+                <strong>Veuillez vérifier les informations suivantes :</strong>
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }} : {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <section class="resume-section special-requirements-section">
+            <span class="special-requirements-eyebrow">
+                BESOIN D'UN CV SPÉCIFIQUE ?
+            </span>
+            <h4>Une préoccupation particulière ?</h4>
+            <p class="resume-section-hint">
+                Certaines entreprises imposent un modèle de CV ou des exigences
+                spécifiques pour leurs recrutements.
+            </p>
+
+            <div class="resume-field resume-field-wide">
+                <label for="{{ form.special_requirements.id_for_label }}">
+                    {{ form.special_requirements.label }}
+                </label>
+                {{ form.special_requirements }}
+                {% for error in form.special_requirements.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="special-requirements-contact">
+                <p>
+                    Vous avez besoin d'un CV adapté à ces exigences ?
+                    Contactez-nous directement sur WhatsApp. Notre équipe se fera
+                    un plaisir de vous accompagner.
+                </p>
+                <a href="https://wa.me/243803088540?text=Bonjour%20K-Tech%2C%20je%20souhaite%20discuter%20d%27une%20pr%C3%A9occupation%20particuli%C3%A8re%20concernant%20mon%20CV."
+                   class="btn-primary"
+                   target="_blank"
+                   rel="noopener">
+                    Contacter K-Tech sur WhatsApp
+                </a>
+            </div>
+        </section>
+
+        <section class="resume-section">
+            <h4>Informations personnelles</h4>
+            <p class="resume-section-hint">
+                Les informations complémentaires sur l’identité sont facultatives.
+            </p>
+
+            <div class="resume-fields-grid">
+                {% for field in form %}
+                    {% if field.name != "personal_experience" and field.name != "special_requirements" and field.name != "declaration_enabled" and field.name != "declaration_text" and field.name != "declaration_city" and field.name != "declaration_date" %}
+                    <div class="resume-field{% if field.name == 'profile' or field.name == 'address' or field.name == 'photo' %} resume-field-wide{% endif %}">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="resume-section">
+            <h4>Expérience personnelle</h4>
+            <div class="resume-field resume-field-wide">
+                <label for="{{ form.personal_experience.id_for_label }}">
+                    {{ form.personal_experience.label }}
+                </label>
+                {{ form.personal_experience }}
+                {% for error in form.personal_experience.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% for name, label, formset in formsets %}
+            <section class="resume-section"
+                     data-formset="{{ name }}">
+
+                <h4>
+                {{ label }}
+                </h4>
+
+                {{ formset.management_form }}
+
+                <div class="formset-items">
+                    {% for item in formset %}
+                        <div class="formset-item">
+
+                            {% for hidden in item.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+
+                            {% for field in item.visible_fields %}
+                                {% if field.name != "DELETE" %}
+                                    <div class="resume-field{% if field.name == 'description' %} resume-field-wide{% endif %}">
+                                        <label for="{{ field.id_for_label }}">
+                                            {{ field.label }}
+                                        </label>
+                                        {{ field }}
+
+                                        {% for error in field.errors %}
+                                            <div class="field-error">
+                                                {{ error }}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="resume-delete-field">
+                                        {{ field }}
+                                        <label for="{{ field.id_for_label }}">
+                                            Supprimer cet élément
+                                        </label>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <template class="empty-form-template">
+                    <div class="formset-item">
+                        {% for hidden in formset.empty_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        {% for field in formset.empty_form.visible_fields %}
+                            {% if field.name != "DELETE" %}
+                                <div class="resume-field{% if field.name == 'description' %} resume-field-wide{% endif %}">
+                                    <label for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field }}
+                                </div>
+                            {% else %}
+                                <div class="resume-delete-field">
+                                    {{ field }}
+                                    <label>Supprimer cet élément</label>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </template>
+
+                <button type="button"
+                        class="add-form">
+                    + Ajouter
+                </button>
+
+            </section>
+        {% endfor %}
+
+        <section class="resume-section declaration-editor-section">
+            <h4>Déclaration sur l’honneur</h4>
+            <div class="resume-field">
+                <label for="{{ form.declaration_enabled.id_for_label }}">
+                    {{ form.declaration_enabled }}
+                    {{ form.declaration_enabled.label }}
+                </label>
+            </div>
+            <div
+                class="declaration-details"
+                {% if not form.declaration_enabled.value %}hidden{% endif %}
+            >
+                <div class="resume-field resume-field-wide">
+                    <label for="{{ form.declaration_text.id_for_label }}">
+                        {{ form.declaration_text.label }}
+                    </label>
+                    {{ form.declaration_text }}
+                    {% for error in form.declaration_text.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="resume-fields-grid">
+                    <div class="resume-field">
+                        <label for="{{ form.declaration_city.id_for_label }}">
+                            {{ form.declaration_city.label }}
+                        </label>
+                        {{ form.declaration_city }}
+                    </div>
+                    <div class="resume-field">
+                        <label for="{{ form.declaration_date.id_for_label }}">
+                            {{ form.declaration_date.label }}
+                        </label>
+                        {{ form.declaration_date }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <button type="submit" class="btn-primary resume-submit">
+            {% if resume.pk %}Enregistrer les modifications{% else %}Créer mon CV{% endif %}
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script defer src="{% static 'js/resume-editor.js' %}"></script>
+{% endblock %}

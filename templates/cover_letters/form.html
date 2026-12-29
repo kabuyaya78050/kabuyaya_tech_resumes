@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="auth-card" style="max-width:800px;margin:auto">
+
+        <h2>Lettre de motivation</h2>
+
+        <p>
+            Présentez votre candidature avec une lettre personnalisée.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            {% if template %}
+                <input type="hidden" name="template" value="{{ template.slug }}">
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <small class="error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary">
+                Enregistrer la lettre
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

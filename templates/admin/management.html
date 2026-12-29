@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | Administration{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <header class="admin-header admin-management-header">
+        <div>
+            <a href="{% url 'admin_dashboard' %}" class="admin-back">← Tableau de bord</a>
+            <h1>{{ title }}</h1>
+            <p>Recherche rapide et accès aux fonctions de gestion détaillées.</p>
+        </div>
+        <a href="{{ django_admin_url }}" class="btn-primary">Gérer dans Django Admin</a>
+    </header>
+
+    <form method="get" class="admin-search">
+        <input type="search" name="q" value="{{ query }}" placeholder="Rechercher...">
+        <button type="submit" class="btn-secondary">Rechercher</button>
+    </form>
+
+    {% if section == "users" %}
+        <div class="admin-list">
+            {% for item in objects %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.username }}</strong><span>{{ item.get_full_name|default:item.email|default:"Sans nom" }}</span></div>
+                    <span>{% if item.is_staff %}Administrateur{% else %}Utilisateur{% endif %}</span>
+                    <a href="{% url 'admin:auth_user_change' item.pk %}">Modifier</a>
+                </div>
+            {% empty %}<p>Aucun utilisateur trouvé.</p>{% endfor %}
+        </div>
+    {% elif section == "resumes" %}
+        <div class="admin-list">
+            {% for item in objects %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.title }}</strong><span>{{ item.full_name }} — {{ item.user.username }}</span></div>
+                    <span>{{ item.get_status_display }}</span>
+                    <a href="{% url 'admin:resumes_resume_change' item.pk %}">Modifier</a>
+                </div>
+            {% empty %}<p>Aucun CV trouvé.</p>{% endfor %}
+        </div>
+    {% elif section == "letters" %}
+        <div class="admin-list">
+            {% for item in objects %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.title }}</strong><span>{{ item.company_name }} — {{ item.user.username }}</span></div>
+                    <span>{{ item.position }}</span>
+                    <a href="{% url 'admin:cover_letters_coverletter_change' item.pk %}">Modifier</a>
+                </div>
+            {% empty %}<p>Aucune lettre trouvée.</p>{% endfor %}
+        </div>
+    {% elif section == "templates" %}
+        <h2 class="admin-subtitle">Modèles de CV</h2>
+        <div class="admin-list">
+            {% for item in resume_templates %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.name }}</strong><span>{{ item.get_category_display }}</span></div>
+                    <span>{% if item.is_active %}Actif{% else %}Inactif{% endif %}</span>
+                    <a href="{% url 'admin:resumes_resumetemplate_change' item.pk %}">Modifier</a>
+                </div>
+            {% empty %}<p>Aucun modèle de CV.</p>{% endfor %}
+        </div>
+        <h2 class="admin-subtitle">Modèles de lettres</h2>
+        <div class="admin-list">
+            {% for item in letter_templates %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.name }}</strong><span>{{ item.get_category_display }}</span></div>
+                    <span>{% if item.is_active %}Actif{% else %}Inactif{% endif %}</span>
+                    <a href="{% url 'admin:cover_letters_coverlettertemplate_change' item.pk %}">Modifier</a>
+                </div>
+            {% empty %}<p>Aucun modèle de lettre.</p>{% endfor %}
+        </div>
+    {% elif section == "payments" %}
+        <h2 class="admin-subtitle">Paiements</h2>
+        <div class="admin-list">
+            {% for item in payments %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.reference }}</strong><span>{{ item.user.username }} — {{ item.offer.name }}</span></div>
+                    <span>{{ item.get_status_display }}</span>
+                    <a href="{% url 'admin:payments_payment_change' item.pk %}">Voir</a>
+                </div>
+            {% empty %}<p>Aucun paiement trouvé.</p>{% endfor %}
+        </div>
+        <h2 class="admin-subtitle">Abonnements</h2>
+        <div class="admin-list">
+            {% for item in subscriptions %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.user.username }}</strong><span>{{ item.offer.name }}</span></div>
+                    <span>{{ item.get_status_display }}</span>
+                    <a href="{% url 'admin:payments_subscription_change' item.pk %}">Voir</a>
+                </div>
+            {% empty %}<p>Aucun abonnement trouvé.</p>{% endfor %}
+        </div>
+        <h2 class="admin-subtitle">Offres Premium</h2>
+        <div class="admin-list">
+            {% for item in offers %}
+                <div class="admin-list-row">
+                    <div><strong>{{ item.name }}</strong><span>{{ item.price|default:"Prix non configuré" }} {{ item.currency }}</span></div>
+                    <span>{% if item.is_active %}Active{% else %}Inactive{% endif %}</span>
+                    <a href="{% url 'admin:payments_premiumoffer_change' item.pk %}">Modifier</a>
+                </div>
+            {% empty %}<p>Aucune offre trouvée.</p>{% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

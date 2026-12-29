@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="card p-4 mx-auto text-center" style="max-width:500px">
+
+        <h3>Supprimer ce CV ?</h3>
+
+        <p>
+            Voulez-vous vraiment supprimer
+            <strong>{{ resume.title }}</strong> ?
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Confirmer la suppression
+            </button>
+
+            <a href="{% url 'resume_list' %}"
+               class="btn btn-secondary">
+                Annuler
+            </a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

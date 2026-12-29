@@ -1,0 +1,180 @@
+<header class="resume-header">
+    <table class="header-layout">
+        <tr>
+            <td class="identity">
+                <h1>{{ resume.full_name }}</h1>
+                {% if resume.profession %}<p class="profession">{{ resume.profession }}</p>{% endif %}
+                <div class="contact">
+                    <span>{{ resume.email }}</span>
+                    <span>{{ resume.phone }}</span>
+                    {% if resume.address %}<span>{{ resume.address }}</span>{% endif %}
+                    {% if resume.city %}<span>{{ resume.city }}</span>{% endif %}
+                    {% if resume.website %}<span>{{ resume.website }}</span>{% endif %}
+                    {% if resume.linkedin %}<span>{{ resume.linkedin }}</span>{% endif %}
+                    {% if resume.github %}<span>{{ resume.github }}</span>{% endif %}
+                </div>
+                {% if resume.post_name or resume.sex or resume.birth_date or resume.birth_place or resume.nationality or resume.marital_status %}
+                    <div class="personal-details">
+                        {% if resume.post_name %}<span>Postnom : {{ resume.post_name }}</span>{% endif %}
+                        {% if resume.sex %}<span>Sexe : {{ resume.sex }}</span>{% endif %}
+                        {% if resume.birth_date %}<span>Né(e) le {{ resume.birth_date|date:"d/m/Y" }}</span>{% endif %}
+                        {% if resume.birth_place %}<span>Né(e) à {{ resume.birth_place }}</span>{% endif %}
+                        {% if resume.nationality %}<span>Nationalité : {{ resume.nationality }}</span>{% endif %}
+                        {% if resume.marital_status %}<span>Situation familiale : {{ resume.marital_status }}</span>{% endif %}
+                    </div>
+                {% endif %}
+            </td>
+            {% if resume.photo %}
+                <td class="photo-cell">
+                    <img class="photo" src="{{ resume.photo.path }}" alt="">
+                </td>
+            {% endif %}
+        </tr>
+    </table>
+</header>
+
+<main class="resume-layout">
+    <div class="resume-primary">
+        {% if resume.profile %}
+            <section class="resume-section profile-section">
+                <h2>Profil professionnel</h2>
+                <p class="section-copy">{{ resume.profile|linebreaksbr }}</p>
+            </section>
+        {% endif %}
+
+        {% if resume.skills.exists %}
+            <section class="resume-section skills-section">
+                <h2>Compétences</h2>
+                <ul class="tag-list">
+                    {% for skill in resume.skills.all %}
+                        <li>{{ skill.name }} <span>{{ skill.get_level_display }}</span></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if resume.educations.exists %}
+            <section class="resume-section education-section">
+                <h2>Formation</h2>
+                {% for education in resume.educations.all %}
+                    <article class="resume-item">
+                        <div class="item-heading">
+                            <strong>{{ education.diploma }}</strong>
+                            <span class="item-subtitle">{{ education.institution }}</span>
+                        </div>
+                        {% if education.field %}<p class="item-location">{{ education.field }}</p>{% endif %}
+                        {% if education.location %}<p class="item-location">{{ education.location }}</p>{% endif %}
+                        <p class="date">
+                            {{ education.start_date|date:"d/m/Y" }} –
+                            {% if education.is_current or not education.end_date %}En cours{% else %}{{ education.end_date|date:"d/m/Y" }}{% endif %}
+                        </p>
+                        {% if education.description %}<div class="section-copy">{{ education.description|linebreaksbr }}</div>{% endif %}
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if resume.experiences.exists %}
+            <section class="resume-section experience-section">
+                <h2>Expériences professionnelles</h2>
+                {% for experience in resume.experiences.all %}
+                    <article class="resume-item">
+                        <div class="item-heading">
+                            <strong>{{ experience.position }}</strong>
+                            <span class="item-subtitle">{{ experience.company }}</span>
+                        </div>
+                        {% if experience.location %}<p class="item-location">{{ experience.location }}</p>{% endif %}
+                        <p class="date">
+                            {{ experience.start_date|date:"d/m/Y" }} –
+                            {% if experience.is_current or not experience.end_date %}En cours{% else %}{{ experience.end_date|date:"d/m/Y" }}{% endif %}
+                        </p>
+                        <div class="section-copy">{{ experience.description|linebreaksbr }}</div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if resume.entrepreneurial_experiences.exists %}
+            <section class="resume-section entrepreneurial-experience-section">
+                <h2>Expériences entrepreneuriales et initiatives personnelles</h2>
+                {% for experience in resume.entrepreneurial_experiences.all %}
+                    <article class="resume-item">
+                        <div class="section-copy">{{ experience.description|linebreaksbr }}</div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if resume.personal_experience %}
+            <section class="resume-section personal-experience-section">
+                <h2>Expérience personnelle</h2>
+                <div class="section-copy">{{ resume.personal_experience|linebreaksbr }}</div>
+            </section>
+        {% endif %}
+    </div>
+
+    <aside class="resume-sidebar">
+        {% if resume.languages.exists %}
+            <section class="resume-section languages-section">
+                <h2>Langues</h2>
+                <ul class="compact-list">
+                    {% for language in resume.languages.all %}
+                        <li><strong>{{ language.name }}</strong><span>{{ language.get_level_display }}</span></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if resume.certifications.exists %}
+            <section class="resume-section certifications-section">
+                <h2>Certifications</h2>
+                {% for certification in resume.certifications.all %}
+                    <article class="resume-item">
+                        <strong>{{ certification.name }}</strong>
+                        <p class="item-subtitle">{{ certification.organization }}</p>
+                        {% if certification.date_obtained %}<p class="date">{{ certification.date_obtained|date:"d/m/Y" }}</p>{% endif %}
+                        {% if certification.description %}<div class="section-copy">{{ certification.description|linebreaksbr }}</div>{% endif %}
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if resume.interests.exists %}
+            <section class="resume-section interests-section">
+                <h2>Centres d'intérêt</h2>
+                <ul class="compact-list">
+                    {% for interest in resume.interests.all %}
+                        <li>{{ interest.name }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if resume.references.exists %}
+            <section class="resume-section references-section">
+                <h2>Références</h2>
+                {% for reference in resume.references.all %}
+                    <article class="resume-item">
+                        <strong>{{ reference.full_name }}</strong>
+                        <p class="item-subtitle">{{ reference.position }}{% if reference.organization %} · {{ reference.organization }}{% endif %}</p>
+                        {% if reference.email %}<p class="contact-detail">{{ reference.email }}</p>{% endif %}
+                        {% if reference.phone %}<p class="contact-detail">{{ reference.phone }}</p>{% endif %}
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </aside>
+</main>
+
+{% if resume.declaration_enabled and resume.declaration_text %}
+    <section class="resume-section declaration-section">
+        <h2>Déclaration sur l’honneur</h2>
+        <p class="section-copy">{{ resume.declaration_text|linebreaksbr }}</p>
+        {% if resume.declaration_city or resume.declaration_date %}
+            <p class="declaration-place">
+                {% if resume.declaration_city %}Fait à {{ resume.declaration_city }}{% endif %}{% if resume.declaration_city and resume.declaration_date %}, {% endif %}{% if resume.declaration_date %}le {{ resume.declaration_date|date:"d/m/Y" }}{% endif %}
+            </p>
+        {% endif %}
+        <div class="signature-area">Signature</div>
+    </section>
+{% endif %}

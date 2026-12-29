@@ -1,0 +1,79 @@
+from django.contrib.auth.models import User
+from django.test import TestCase
+from django.urls import reverse
+
+
+class PortalViewTests(TestCase):
+    def test_home_page_renders_for_anonymous_user(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/home.html")
+        self.assertContains(response, "K-TECH CV BUILDER")
+        self.assertContains(response, "Le CV résume votre parcours")
+        self.assertContains(response, "La lettre explique pourquoi le poste")
+        self.assertContains(response, "Discutons d’abord de votre CV")
+        self.assertContains(
+            response,
+            "Les entreprises ont chacune leurs façons de faire le CV.",
+        )
+        self.assertContains(
+            response,
+            "https://wa.me/243803088540?text=Bonjour%20K-Tech%2C%20je%20souhaite%20discuter%20de%20mon%20CV.",
+        )
+        self.assertNotContains(response, "Créer mon compte")
+        self.assertNotContains(response, "Prêt à valoriser votre parcours ?")
+        self.assertNotContains(response, "Commencez à créer votre CV")
+        self.assertNotContains(response, "Kabuyaya")
+
+    def test_dashboard_requires_login_and_renders_for_user(self):
+        url = reverse("dashboard")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response["Location"])
+
+        user = User.objects.create_user(username="dashboard-user")
+        self.client.force_login(user)
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["resume_count"], 0)
+        self.assertEqual(response.context["letter_count"], 0)
+
+    def test_custom_admin_dashboard_requires_staff_and_renders(self):
+        user = User.objects.create_user(
+            username="regular-user",
+            password="test-password",
+        )
+        self.client.force_login(user)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual(response.status_code, 302)
+
+        staff = User.objects.create_user(
+            username="staff-user",
+            password="test-password",
+            is_staff=True,
+        )
+        self.client.force_login(staff)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Tableau de bord K-Tech")
+        self.assertContains(response, "Derniers utilisateurs")
+        self.assertContains(response, "Ouvrir l’administration Django")
+
+        management_response = self.client.get(reverse("admin_users"))
+        self.assertEqual(management_response.status_code, 200)
+        self.assertContains(management_response, "Utilisateurs")
+        self.assertContains(
+            management_response,
+            reverse("admin:auth_user_changelist"),
+        )
+
+        for route_name in (
+            "admin_resumes",
+            "admin_letters",
+            "admin_templates",
+            "admin_payments",
+        ):
+            response = self.client.get(reverse(route_name))
+            self.assertEqual(response.status_code, 200)

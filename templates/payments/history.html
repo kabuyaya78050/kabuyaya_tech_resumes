@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Historique des paiements | KABUYAYA TECH{% endblock %}
+
+{% block content %}
+<main class="payment-page">
+    <header class="payment-heading">
+        <p class="payment-eyebrow">MON COMPTE</p>
+        <h1>Historique des paiements</h1>
+    </header>
+    <section class="payment-card">
+        {% for payment in payments %}
+            <a class="payment-history-row" href="{% url 'payment_detail' payment.pk %}">
+                <span>
+                    <strong>{{ payment.offer.name }}</strong>
+                    <small>{{ payment.created_at|date:"d/m/Y H:i" }} · {{ payment.provider_name }}</small>
+                </span>
+                <span class="payment-history-amount">
+                    {{ payment.amount|floatformat:2 }} {{ payment.currency }}
+                    <small>{{ payment.get_status_display }}</small>
+                </span>
+            </a>
+        {% empty %}
+            <p>Vous n'avez pas encore de transaction.</p>
+            <a class="payment-button" href="{% url 'payment_offers' %}">Voir les offres Premium</a>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

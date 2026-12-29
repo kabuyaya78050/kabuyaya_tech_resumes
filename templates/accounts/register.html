@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h2>Créer un compte</h2>
+
+        <p>Rejoignez K-Tech CV Builder.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label>{{ field.label }}</label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <small class="error">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="btn-primary full">
+                Créer mon compte
+            </button>
+
+        </form>
+
+        <p>
+            Déjà inscrit ?
+            <a href="{% url 'login' %}">Se connecter</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

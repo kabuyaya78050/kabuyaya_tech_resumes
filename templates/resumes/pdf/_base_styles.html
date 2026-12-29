@@ -1,0 +1,140 @@
+@page { size: A4; margin: 15mm 16mm; }
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    color: #24344B;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+}
+.header-layout {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+.identity { vertical-align: middle; }
+.identity h1 {
+    margin: 0;
+    font-size: 26pt;
+    line-height: 1.15;
+    letter-spacing: -.35px;
+    overflow-wrap: anywhere;
+}
+.profession { margin: 6px 0 0; font-size: 12pt; font-weight: bold; }
+.photo-cell {
+    width: 92px;
+    padding-left: 12px;
+    text-align: right;
+    vertical-align: middle;
+}
+.photo {
+    display: block;
+    width: 78px;
+    height: 88px;
+    object-fit: cover;
+}
+.contact {
+    margin-top: 9px;
+    font-size: 8.5pt;
+    overflow-wrap: anywhere;
+}
+.personal-details {
+    margin-top: 5px;
+    font-size: 8pt;
+    opacity: .9;
+}
+.contact span {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 8px 3px 0;
+}
+.personal-details span {
+    display: inline-block;
+    margin: 2px 8px 0 0;
+}
+.resume-layout { width: 100%; }
+.resume-primary,
+.resume-sidebar { vertical-align: top; }
+.resume-section {
+    margin: 0 0 17px;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+}
+.resume-section h2 {
+    margin: 0 0 9px;
+    font-size: 10.5pt;
+    line-height: 1.25;
+    letter-spacing: .45px;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+.resume-item {
+    margin: 0 0 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+}
+.item-heading strong,
+.item-subtitle { display: block; }
+.item-heading strong { font-size: 10.5pt; }
+.item-subtitle,
+.item-location,
+.date,
+.contact-detail {
+    margin: 2px 0;
+    color: #657184;
+    font-size: 9pt;
+    overflow-wrap: anywhere;
+}
+.section-copy {
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+    white-space: normal;
+}
+.section-copy p { margin: 0 0 5px; }
+.declaration-section {
+    margin-top: 18px;
+    padding-top: 10px;
+    border-top: 1px solid #D7DEE8;
+}
+.declaration-place {
+    margin: 12px 0 0;
+    text-align: right;
+    color: #526174;
+    font-size: 9pt;
+}
+.signature-area {
+    width: 175px;
+    min-height: 36px;
+    margin: 8px 0 0 auto;
+    padding-top: 22px;
+    border-bottom: 1px solid #8793A3;
+    color: #657184;
+    font-size: 8pt;
+    text-align: center;
+}
+.entrepreneurial-experience-section .resume-item {
+    break-inside: auto;
+    page-break-inside: auto;
+}
+.tag-list,
+.compact-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.tag-list li,
+.compact-list li {
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+.tag-list li span,
+.compact-list li span {
+    display: block;
+    color: #657184;
+    font-size: 8.5pt;
+}

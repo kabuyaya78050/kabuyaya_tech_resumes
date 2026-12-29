@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-container">
+    <div class="auth-card text-center">
+
+        <h2>Supprimer cette lettre ?</h2>
+
+        <p>{{ letter.title }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="btn-primary">
+                Confirmer
+            </button>
+        </form>
+
+        <a href="{% url 'letter_list' %}">
+            Annuler
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

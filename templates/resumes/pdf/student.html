@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        {% include "resumes/pdf/_base_styles.html" %}
+        @page { margin: 19mm; }
+        body { color: #344054; line-height: 1.55; }
+        .resume-header {
+            margin-bottom: 19px;
+            padding: 17px;
+            border-top: 5px solid #D6A84B;
+            border-radius: 6px;
+            background: #F4F7FB;
+        }
+        .student .header-layout { direction: rtl; }
+        .student .identity { direction: ltr; text-align: center; }
+        .student .photo-cell { padding: 0 12px 0 0; text-align: left; }
+        .student .photo { width: 72px; height: 72px; border-radius: 36px; }
+        .identity h1 { color: #172B4D; }
+        .student .contact { color: #526071; }
+        .student .personal-details { color: #526071; }
+        .resume-layout,
+        .resume-primary,
+        .resume-sidebar { display: block; }
+        .resume-primary { display: flex; flex-direction: column; min-width: 0; }
+        .student .resume-primary > .resume-section { min-width: 0; }
+        .resume-sidebar { margin-top: 4px; }
+        .resume-section h2 {
+            color: #172B4D;
+            border-left: 4px solid #D6A84B;
+            padding: 3px 0 3px 9px;
+        }
+        .student .resume-item { padding-left: 9px; border-left: 2px solid #E4EAF2; }
+        .skills-section .tag-list li {
+            display: inline-block;
+            margin: 0 6px 7px 0;
+            padding: 4px 8px;
+            border-radius: 10px;
+            background: #EDF2F7;
+        }
+        .skills-section .tag-list li span { display: inline; }
+    </style>
+</head>
+<body class="student">
+    {% include "resumes/pdf/_sections.html" %}
+</body>
+</html>

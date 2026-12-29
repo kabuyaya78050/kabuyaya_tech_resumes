@@ -1,0 +1,57 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2>Mes lettres de motivation</h2>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'letter_template_gallery' %}" class="btn-primary">
+            Nouvelle lettre
+        </a>
+        <a href="{% url 'letter_create' %}" class="button-secondary">
+            Lettre vierge
+        </a>
+    </div>
+
+    <div class="mt-4">
+
+        {% for letter in letters %}
+
+            <div class="feature-card mb-3">
+
+                <h3>{{ letter.title }}</h3>
+
+                <p>{{ letter.company_name }}</p>
+
+                <div class="d-flex gap-2">
+
+                    <a href="{% url 'letter_edit' letter.pk %}">
+                        Modifier
+                    </a>
+
+                    <a href="{% url 'letter_download' letter.pk %}">
+                        Télécharger PDF
+                    </a>
+
+                    <a href="{% url 'letter_delete' letter.pk %}">
+                        Supprimer
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>Vous n'avez pas encore créé de lettre.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

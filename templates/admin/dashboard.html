@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Administration | K-Tech{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <header class="admin-header">
+        <div>
+            <span class="admin-eyebrow">ESPACE ADMINISTRATEUR</span>
+            <h1>Tableau de bord K-Tech</h1>
+            <p>Vue d’ensemble et accès rapide à la gestion du site.</p>
+        </div>
+        <a href="{% url 'admin:index' %}" class="btn-secondary">
+            Ouvrir l’administration Django
+        </a>
+    </header>
+
+    <div class="admin-stats">
+        <a href="{% url 'admin_users' %}" class="admin-stat">
+            <strong>{{ user_count }}</strong><span>Utilisateurs</span>
+        </a>
+        <a href="{% url 'admin_resumes' %}" class="admin-stat">
+            <strong>{{ resume_count }}</strong><span>CV</span>
+        </a>
+        <a href="{% url 'admin_letters' %}" class="admin-stat">
+            <strong>{{ letter_count }}</strong><span>Lettres</span>
+        </a>
+        <a href="{% url 'admin_templates' %}" class="admin-stat">
+            <strong>{{ resume_template_count|add:letter_template_count }}</strong>
+            <span>Modèles</span>
+        </a>
+        <a href="{% url 'admin_payments' %}" class="admin-stat">
+            <strong>{{ payment_count }}</strong><span>Paiements</span>
+        </a>
+        <a href="{% url 'admin_payments' %}" class="admin-stat">
+            <strong>{{ subscription_count }}</strong><span>Abonnements</span>
+        </a>
+    </div>
+
+    <div class="admin-grid">
+        <section class="admin-panel">
+            <div class="admin-panel-heading">
+                <h2>Derniers utilisateurs</h2>
+                <a href="{% url 'admin_users' %}">Voir tous</a>
+            </div>
+            {% for item in recent_users %}
+                <div class="admin-row">
+                    <div><strong>{{ item.username }}</strong><span>{{ item.email|default:"Sans e-mail" }}</span></div>
+                    <span>{{ item.date_joined|date:"d/m/Y" }}</span>
+                </div>
+            {% empty %}
+                <p>Aucun utilisateur.</p>
+            {% endfor %}
+        </section>
+
+        <section class="admin-panel">
+            <div class="admin-panel-heading">
+                <h2>Derniers CV</h2>
+                <a href="{% url 'admin_resumes' %}">Voir tous</a>
+            </div>
+            {% for item in recent_resumes %}
+                <div class="admin-row">
+                    <div><strong>{{ item.title }}</strong><span>{{ item.full_name }} — {{ item.user.username }}</span></div>
+                    <span>{{ item.updated_at|date:"d/m/Y" }}</span>
+                </div>
+            {% empty %}
+                <p>Aucun CV.</p>
+            {% endfor %}
+        </section>
+
+        <section class="admin-panel">
+            <div class="admin-panel-heading">
+                <h2>Dernières lettres</h2>
+                <a href="{% url 'admin_letters' %}">Voir toutes</a>
+            </div>
+            {% for item in recent_letters %}
+                <div class="admin-row">
+                    <div><strong>{{ item.title }}</strong><span>{{ item.company_name }} — {{ item.user.username }}</span></div>
+                    <span>{{ item.updated_at|date:"d/m/Y" }}</span>
+                </div>
+            {% empty %}
+                <p>Aucune lettre.</p>
+            {% endfor %}
+        </section>
+
+        <section class="admin-panel">
+            <div class="admin-panel-heading">
+                <h2>Derniers paiements</h2>
+                <a href="{% url 'admin_payments' %}">Voir tous</a>
+            </div>
+            {% for item in recent_payments %}
+                <div class="admin-row">
+                    <div><strong>{{ item.reference }}</strong><span>{{ item.user.username }} — {{ item.get_status_display }}</span></div>
+                    <span>{{ item.created_at|date:"d/m/Y" }}</span>
+                </div>
+            {% empty %}
+                <p>Aucun paiement.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

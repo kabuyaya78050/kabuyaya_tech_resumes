@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        {% include "resumes/pdf/_base_styles.html" %}
+        @page { margin: 14mm; }
+        body { color: #24344B; line-height: 1.5; }
+        .resume-header {
+            margin-bottom: 17px;
+            padding: 19px 22px;
+            border-left: 7px solid #45B8A5;
+            background: #172B4D;
+            color: #fff;
+        }
+        .identity h1 { color: #fff; font-size: 25pt; }
+        .profession { color: #7CE0CF; }
+        .contact { color: #E8EDF5; }
+        .personal-details { color: #DCE6F1; }
+        .photo { height: 78px; border-radius: 39px; border: 3px solid #45B8A5; }
+        .resume-layout {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            border-spacing: 12px 0;
+        }
+        .resume-primary,
+        .resume-sidebar { display: table-cell; vertical-align: top; }
+        .resume-primary { width: 66%; padding-right: 8px; }
+        .resume-sidebar {
+            width: 34%;
+            padding: 13px 12px;
+            border-top: 4px solid #45B8A5;
+            background: #F1F4F8;
+        }
+        .resume-section h2 {
+            color: #172B4D;
+            font-size: 11pt;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            border-bottom: 1px solid #B8DCD6;
+            padding-bottom: 4px;
+        }
+        .resume-sidebar .resume-section {
+            padding-bottom: 7px;
+            border-bottom: 1px solid #D9E1EA;
+        }
+        .resume-sidebar .resume-item { font-size: 9pt; }
+    </style>
+</head>
+<body class="modern">
+    {% include "resumes/pdf/_sections.html" %}
+</body>
+</html>

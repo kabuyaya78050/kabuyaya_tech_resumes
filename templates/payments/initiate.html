@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Paiement Mobile Money | KABUYAYA TECH{% endblock %}
+
+{% block content %}
+<main class="payment-page payment-form-layout">
+    <section class="payment-card">
+        <p class="payment-eyebrow">OFFRE PREMIUM</p>
+        <h1>{{ offer.name }}</h1>
+        <p>{{ offer.description|default:"Accès Premium aux documents PDF." }}</p>
+        <p class="offer-price">
+            {{ offer.price|floatformat:2 }} <span>{{ offer.currency }}</span>
+        </p>
+        <p class="payment-security-note">
+            Le code PIN est saisi sur votre téléphone, jamais sur ce site.
+        </p>
+    </section>
+
+    <section class="payment-card">
+        <h2>Payer avec Mobile Money</h2>
+        {% if provider_error %}
+            <p class="payment-alert" role="alert">{{ provider_error }}</p>
+        {% endif %}
+        <form method="post" class="payment-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="payment-alert" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+            {% for field in form %}
+                <div class="payment-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+            {% endfor %}
+            <button class="payment-button" type="submit" {% if provider_error or not form.fields.operator.choices %}disabled{% endif %}>
+                Continuer avec l'opérateur
+            </button>
+        </form>
+        <p class="payment-muted">
+            Vous recevrez une demande de validation sur votre téléphone.
+            L'accès Premium ne sera activé qu'après confirmation de LabPay.
+        </p>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Offres Premium | KABUYAYA TECH{% endblock %}
+
+{% block content %}
+<main class="payment-page">
+    <header class="payment-heading">
+        <p class="payment-eyebrow">KABUYAYA TECH · CV BUILDER</p>
+        <h1>Offres Premium</h1>
+        <p>Accédez aux exports PDF de vos CV et lettres grâce à une offre Premium.</p>
+    </header>
+
+    {% if mobile_money_payments_enabled %}
+        <section class="offer-grid" aria-label="Offres disponibles">
+            {% for offer in offers %}
+                <article class="offer-card">
+                    <div>
+                        <p class="payment-eyebrow">{{ offer.duration_days }} jours</p>
+                        <h2>{{ offer.name }}</h2>
+                        <p>{{ offer.description|default:"Accès Premium aux documents PDF." }}</p>
+                    </div>
+                    {% if offer.price %}
+                        <p class="offer-price">
+                            {{ offer.price|floatformat:2 }} <span>{{ offer.currency }}</span>
+                        </p>
+                        {% if user.is_authenticated %}
+                            <a class="payment-button" href="{% url 'payment_initiate' offer.pk %}">
+                                Choisir cette offre
+                            </a>
+                        {% else %}
+                            <a class="payment-button" href="{% url 'login' %}?next={% url 'payment_initiate' offer.pk %}">
+                                Se connecter pour continuer
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <p class="payment-notice" role="status">
+                            Prix en cours de configuration. Revenez bientôt.
+                        </p>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p class="payment-notice">Aucune offre Premium n'est disponible pour le moment.</p>
+            {% endfor %}
+        </section>
+
+        <p class="payment-security-note">
+            Le code PIN est saisi uniquement sur votre téléphone à la demande de l'opérateur.
+            KABUYAYA TECH ne le demande ni ne l'enregistre.
+        </p>
+    {% else %}
+        <p class="payment-notice" role="status">
+            Les nouvelles souscriptions Premium sont temporairement indisponibles.
+        </p>
+    {% endif %}
+</main>
+{% endblock %}

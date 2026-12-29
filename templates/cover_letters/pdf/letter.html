@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+
+    <style>
+        @page {
+            size: A4;
+            margin: 25mm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #263238;
+            line-height: 1.8;
+            font-size: 12px;
+        }
+
+        h1 {
+            color: #172B4D;
+            font-size: 19px;
+        }
+
+        .subject {
+            font-weight: bold;
+            margin: 30px 0;
+        }
+
+        .signature {
+            margin-top: 35px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>{{ letter.title }}</h1>
+
+    <p>{{ letter.company_name }}</p>
+
+    <p>{{ letter.company_address }}</p>
+
+    <p>{{ letter.recipient }}</p>
+
+    <p class="subject">
+        Objet : {{ letter.subject }}
+    </p>
+
+    <div>
+        {{ letter.content|linebreaks }}
+    </div>
+
+    <div class="signature">
+        Cordialement.
+    </div>
+
+</body>
+</html>
