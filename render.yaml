@@ -41,6 +41,6 @@ services:
 
 databases:
   - name: remuses-db
-    databaseName: Remuses
-    user: postgres
+    databaseName: remuses
+    user: remuses_user
     plan: free
