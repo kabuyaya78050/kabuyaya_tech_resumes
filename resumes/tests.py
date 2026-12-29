@@ -67,7 +67,7 @@ class ResumeWorkflowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Informations personnelles")
-        self.assertContains(response, "Expérience personnelle")
+        self.assertNotContains(response, "Expérience personnelle")
         self.assertContains(response, "Nom complet")
         self.assertContains(response, "Formation")
         self.assertContains(response, "Expérience professionnelle")
@@ -91,7 +91,6 @@ class ResumeWorkflowTests(TestCase):
             "title": "Mon nouveau CV",
             "full_name": "Camille Exemple",
             "profession": "Développeuse",
-            "personal_experience": "Bénévolat dans une association locale.",
             "special_requirements": (
                 "La société demande un CV sur deux pages avec une rubrique "
                 "« Réalisations » avant les expériences."
@@ -134,10 +133,7 @@ class ResumeWorkflowTests(TestCase):
         self.assertContains(response, "Camille Exemple")
         self.assertContains(response, "Python")
         self.assertEqual(resume.skills.get().name, "Python")
-        self.assertEqual(
-            resume.personal_experience,
-            "Bénévolat dans une association locale.",
-        )
+        self.assertEqual(resume.personal_experience, "")
         self.assertEqual(
             resume.special_requirements,
             (

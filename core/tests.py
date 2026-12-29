@@ -77,3 +77,20 @@ class PortalViewTests(TestCase):
         ):
             response = self.client.get(reverse(route_name))
             self.assertEqual(response.status_code, 200)
+
+        reset_response = self.client.get(
+            reverse("admin_user_password_reset", args=[user.pk])
+        )
+        self.assertEqual(reset_response.status_code, 200)
+        self.assertContains(reset_response, "Réinitialiser le mot de passe")
+
+        reset_response = self.client.post(
+            reverse("admin_user_password_reset", args=[user.pk]),
+            {
+                "new_password1": "NouveauMotDePasse123!",
+                "new_password2": "NouveauMotDePasse123!",
+            },
+        )
+        self.assertEqual(reset_response.status_code, 302)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("NouveauMotDePasse123!"))

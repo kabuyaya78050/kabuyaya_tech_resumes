@@ -104,19 +104,6 @@
             </div>
         </section>
 
-        <section class="resume-section">
-            <h4>Expérience personnelle</h4>
-            <div class="resume-field resume-field-wide">
-                <label for="{{ form.personal_experience.id_for_label }}">
-                    {{ form.personal_experience.label }}
-                </label>
-                {{ form.personal_experience }}
-                {% for error in form.personal_experience.errors %}
-                    <div class="field-error">{{ error }}</div>
-                {% endfor %}
-            </div>
-        </section>
-
         {% for name, label, formset in formsets %}
             <section class="resume-section"
                      data-formset="{{ name }}">

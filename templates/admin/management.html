@@ -24,7 +24,10 @@
                 <div class="admin-list-row">
                     <div><strong>{{ item.username }}</strong><span>{{ item.get_full_name|default:item.email|default:"Sans nom" }}</span></div>
                     <span>{% if item.is_staff %}Administrateur{% else %}Utilisateur{% endif %}</span>
-                    <a href="{% url 'admin:auth_user_change' item.pk %}">Modifier</a>
+                    <div class="admin-row-actions">
+                        <a href="{% url 'admin_user_password_reset' item.pk %}">Réinitialiser le mot de passe</a>
+                        <a href="{% url 'admin:auth_user_change' item.pk %}">Modifier</a>
+                    </div>
                 </div>
             {% empty %}<p>Aucun utilisateur trouvé.</p>{% endfor %}
         </div>

@@ -12,6 +12,11 @@ urlpatterns = [
         name="admin_users",
     ),
     path(
+        "administration/utilisateurs/<int:user_id>/mot-de-passe/",
+        views.admin_user_password_reset,
+        name="admin_user_password_reset",
+    ),
+    path(
         "administration/cv/",
         views.admin_resumes,
         name="admin_resumes",

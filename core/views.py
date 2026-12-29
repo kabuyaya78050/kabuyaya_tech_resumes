@@ -1,8 +1,11 @@
 
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import User
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from cover_letters.models import CoverLetter, CoverLetterTemplate
@@ -93,6 +96,34 @@ def admin_users(request):
             "query": query,
             "objects": users[:100],
             "django_admin_url": reverse("admin:auth_user_changelist"),
+        },
+    )
+
+
+@staff_required
+def admin_user_password_reset(request, user_id):
+    target_user = get_object_or_404(User, pk=user_id)
+    if target_user.is_staff and not request.user.is_superuser:
+        raise PermissionDenied
+
+    if request.method == "POST":
+        form = SetPasswordForm(target_user, request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                f"Le mot de passe de {target_user.username} a été réinitialisé.",
+            )
+            return redirect("admin_users")
+    else:
+        form = SetPasswordForm(target_user)
+
+    return render(
+        request,
+        "admin/password_reset.html",
+        {
+            "target_user": target_user,
+            "form": form,
         },
     )
 

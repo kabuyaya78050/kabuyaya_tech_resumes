@@ -521,6 +521,34 @@ button:focus-visible {
     font-weight: 700;
 }
 
+.admin-row-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px 16px;
+}
+
+.admin-password-page {
+    max-width: 760px;
+}
+
+.admin-password-card {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.admin-password-warning {
+    margin-bottom: 22px;
+    padding: 15px;
+    border-left: 4px solid var(--gold);
+    border-radius: 7px;
+    background: #FFF8E8;
+    color: var(--primary);
+}
+
 .admin-row,
 .admin-list-row {
     display: flex;

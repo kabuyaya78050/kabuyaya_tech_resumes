@@ -27,7 +27,12 @@ class StyledFormMixin:
 class ResumeForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Resume
-        exclude = ["user", "created_at", "updated_at"]
+        exclude = [
+            "user",
+            "created_at",
+            "updated_at",
+            "personal_experience",
+        ]
         labels = {
             "template": "Modèle",
             "title": "Titre du CV",
