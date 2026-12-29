@@ -24,7 +24,26 @@
         {% endif %}
     </div>
 
-    <form method="POST" enctype="multipart/form-data" class="resume-editor-form">
+    <div class="resume-stepper" aria-label="Étapes du formulaire">
+        <div class="resume-step-item is-active" data-step-label="1">
+            <span>1</span>
+            Informations
+        </div>
+        <div class="resume-step-item" data-step-label="2">
+            <span>2</span>
+            Compétences
+        </div>
+        <div class="resume-step-item" data-step-label="3">
+            <span>3</span>
+            Parcours
+        </div>
+        <div class="resume-step-item" data-step-label="4">
+            <span>4</span>
+            Finalisation
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="resume-editor-form" novalidate>
         {% csrf_token %}
 
         {% if form.errors %}
@@ -43,7 +62,7 @@
             </div>
         {% endif %}
 
-        <section class="resume-section special-requirements-section">
+        <section class="resume-section special-requirements-section" data-resume-step="1">
             <span class="special-requirements-eyebrow">
                 BESOIN D'UN CV SPÉCIFIQUE ?
             </span>
@@ -78,7 +97,7 @@
             </div>
         </section>
 
-        <section class="resume-section">
+        <section class="resume-section" data-resume-step="1">
             <h4>Informations personnelles</h4>
             <p class="resume-section-hint">
                 Les informations complémentaires sur l’identité sont facultatives.
@@ -106,7 +125,8 @@
 
         {% for name, label, formset in formsets %}
             <section class="resume-section"
-                     data-formset="{{ name }}">
+                     data-formset="{{ name }}"
+                     data-resume-step="{% if forloop.counter <= 4 %}2{% else %}3{% endif %}">
 
                 <h4>
                 {{ label }}
@@ -182,7 +202,7 @@
             </section>
         {% endfor %}
 
-        <section class="resume-section declaration-editor-section">
+        <section class="resume-section declaration-editor-section" data-resume-step="4">
             <h4>Déclaration sur l’honneur</h4>
             <div class="resume-field">
                 <label for="{{ form.declaration_enabled.id_for_label }}">
@@ -220,9 +240,17 @@
             </div>
         </section>
 
-        <button type="submit" class="btn-primary resume-submit">
-            {% if resume.pk %}Enregistrer les modifications{% else %}Créer mon CV{% endif %}
-        </button>
+        <div class="resume-step-actions">
+            <button type="button" class="btn-secondary resume-step-prev">
+                Précédent
+            </button>
+            <button type="button" class="btn-primary resume-step-next">
+                Suivant
+            </button>
+            <button type="submit" class="btn-primary resume-submit">
+                {% if resume.pk %}Enregistrer les modifications{% else %}Créer mon CV{% endif %}
+            </button>
+        </div>
 
     </form>
 

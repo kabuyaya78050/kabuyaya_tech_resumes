@@ -1,5 +1,7 @@
 
 import os
+import hashlib
+from datetime import timedelta
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -7,15 +9,20 @@ from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib import messages
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db.models import Q
-from django.http import Http404
+from django.db import transaction
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare
+from django.utils import timezone
 
 from cover_letters.models import CoverLetter, CoverLetterTemplate
+from core.models import AdminSetupAttempt
 from payments.models import Payment, PremiumOffer, Subscription
 from resumes.models import Resume
 from resumes.models import ResumeTemplate
@@ -30,10 +37,47 @@ def setup_admin(request):
         raise Http404
 
     setup_token = os.environ.get("ADMIN_SETUP_TOKEN", "").strip()
-    if not setup_token:
+    if len(setup_token) < 32:
         raise Http404
 
+    if not request.is_secure() and not os.environ.get("DJANGO_DEBUG", "").lower() in {
+        "1",
+        "true",
+        "yes",
+    }:
+        raise Http404
+
+    ip_address = (
+        request.META.get("HTTP_X_FORWARDED_FOR", "")
+        .split(",", 1)[0]
+        .strip()
+        or request.META.get("REMOTE_ADDR", "unknown")
+    )
+    attempt_key = hashlib.sha256(
+        f"{ip_address}:{settings.SECRET_KEY}".encode()
+    ).hexdigest()
+
     if request.method == "POST":
+        with transaction.atomic():
+            setup_lock, _ = AdminSetupAttempt.objects.select_for_update().get_or_create(
+                key="__global_setup_lock__"
+            )
+            if User.objects.filter(is_superuser=True).exists():
+                raise Http404
+
+            attempt, _ = AdminSetupAttempt.objects.select_for_update().get_or_create(
+                key=attempt_key
+            )
+            if attempt.locked_until and attempt.locked_until > timezone.now():
+                return HttpResponse(
+                    "Trop de tentatives. Réessayez plus tard.",
+                    status=429,
+                )
+            if attempt.locked_until and attempt.locked_until <= timezone.now():
+                attempt.attempts = 0
+                attempt.locked_until = None
+                attempt.save(update_fields=["attempts", "locked_until", "updated_at"])
+
         submitted_token = request.POST.get("setup_token", "")
         username = request.POST.get("username", "").strip()
         email = request.POST.get("email", "").strip()
@@ -42,13 +86,31 @@ def setup_admin(request):
 
         errors = []
         if not constant_time_compare(submitted_token, setup_token):
+            with transaction.atomic():
+                attempt, _ = AdminSetupAttempt.objects.select_for_update().get_or_create(
+                    key=attempt_key
+                )
+                attempt.attempts += 1
+                if attempt.attempts >= 5:
+                    attempt.locked_until = timezone.now() + timedelta(minutes=15)
+                attempt.save(update_fields=["attempts", "locked_until", "updated_at"])
             errors.append("Jeton de configuration incorrect.")
         if not username:
             errors.append("Le nom d'utilisateur est obligatoire.")
         elif User.objects.filter(username=username).exists():
             errors.append("Ce nom d'utilisateur existe déjà.")
+        else:
+            try:
+                User._meta.get_field("username").run_validators(username)
+            except ValidationError as exc:
+                errors.extend(exc.messages)
         if not email:
             errors.append("L'adresse e-mail est obligatoire.")
+        else:
+            try:
+                validate_email(email)
+            except ValidationError:
+                errors.append("Adresse e-mail invalide.")
         if password != password_confirm:
             errors.append("Les mots de passe ne correspondent pas.")
         try:
@@ -57,11 +119,18 @@ def setup_admin(request):
             errors.extend(exc.messages)
 
         if not errors:
-            user = User.objects.create_superuser(
-                username=username,
-                email=email,
-                password=password,
-            )
+            with transaction.atomic():
+                setup_lock, _ = AdminSetupAttempt.objects.select_for_update().get_or_create(
+                    key="__global_setup_lock__"
+                )
+                if User.objects.filter(is_superuser=True).exists():
+                    raise Http404
+                user = User.objects.create_superuser(
+                    username=username,
+                    email=email,
+                    password=password,
+                )
+                AdminSetupAttempt.objects.filter(key=attempt_key).delete()
             login(request, user)
             messages.success(
                 request,

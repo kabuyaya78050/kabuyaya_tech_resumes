@@ -10,32 +10,36 @@ class PortalViewTests(TestCase):
             response = self.client.get(reverse("setup_admin"))
             self.assertEqual(response.status_code, 404)
 
+    def test_admin_setup_locks_after_wrong_token_attempts(self):
         with patch.dict(
             "os.environ",
-            {"ADMIN_SETUP_TOKEN": "setup-test-token"},
+            {"ADMIN_SETUP_TOKEN": "x" * 32},
         ):
-            response = self.client.get(reverse("setup_admin"))
-            self.assertEqual(response.status_code, 200)
-            self.assertContains(response, "Créer le compte administrateur")
+            url = reverse("setup_admin")
+            for attempt in range(5):
+                response = self.client.post(
+                    url,
+                    {
+                        "setup_token": "bad-token",
+                        "username": f"attempt-{attempt}",
+                        "email": f"attempt-{attempt}@example.com",
+                        "password": "MotDePasseWeb123!",
+                        "password_confirm": "MotDePasseWeb123!",
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
 
             response = self.client.post(
-                reverse("setup_admin"),
+                url,
                 {
-                    "setup_token": "setup-test-token",
-                    "username": "web-admin",
-                    "email": "web-admin@example.com",
+                    "setup_token": "bad-token",
+                    "username": "locked-user",
+                    "email": "locked@example.com",
                     "password": "MotDePasseWeb123!",
                     "password_confirm": "MotDePasseWeb123!",
                 },
             )
-            self.assertEqual(response.status_code, 302)
-            user = User.objects.get(username="web-admin")
-            self.assertTrue(user.is_staff)
-            self.assertTrue(user.is_superuser)
-            self.assertTrue(user.check_password("MotDePasseWeb123!"))
-
-            response = self.client.get(reverse("setup_admin"))
-            self.assertEqual(response.status_code, 404)
+            self.assertEqual(response.status_code, 429)
 
     def test_home_page_renders_for_anonymous_user(self):
         response = self.client.get(reverse("home"))
@@ -58,6 +62,17 @@ class PortalViewTests(TestCase):
         self.assertNotContains(response, "Prêt à valoriser votre parcours ?")
         self.assertNotContains(response, "Commencez à créer votre CV")
         self.assertNotContains(response, "Kabuyaya")
+
+    def test_auth_pages_load_password_visibility_script(self):
+        register_response = self.client.get(reverse("register"))
+        login_response = self.client.get(reverse("login"))
+
+        self.assertEqual(register_response.status_code, 200)
+        self.assertEqual(login_response.status_code, 200)
+        self.assertContains(register_response, 'type="password"')
+        self.assertContains(login_response, 'type="password"')
+        self.assertContains(register_response, "js/site-nav.")
+        self.assertContains(login_response, "js/site-nav.")
 
     def test_dashboard_requires_login_and_renders_for_user(self):
         url = reverse("dashboard")

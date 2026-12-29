@@ -79,6 +79,9 @@ class ResumeWorkflowTests(TestCase):
         )
         self.assertContains(response, "Créer mon CV")
         self.assertContains(response, 'name="skills-TOTAL_FORMS"')
+        self.assertContains(response, 'class="resume-stepper"')
+        self.assertContains(response, 'data-resume-step="1"')
+        self.assertContains(response, 'data-resume-step="4"')
         section_labels = [
             label for _, label, _ in response.context["formsets"]
         ]
